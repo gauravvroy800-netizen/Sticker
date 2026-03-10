@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StickerMagic ✨ — Free Sticker Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF3CAC;
+    --purple: #784BA0;
+    --blue: #2B86C5;
+    --yellow: #FFE066;
+    --green: #2ECC71;
+    --orange: #FF6B35;
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --card2: #16213e;
+    --text: #f0f0ff;
+    --muted: #8888aa;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated BG */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(255,60,172,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(43,134,197,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 50%, rgba(120,75,160,0.08) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    position: relative;
+    z-index: 1;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .app {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+    justify-content: center;
+  }
+
+  /* Left Panel */
+  .panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    flex: 1 1 320px;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .panel-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--pink);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  label {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--card2);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--pink);
+  }
+  select option { background: #1a1a2e; }
+
+  /* Shape Grid */
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .shape-btn {
+    background: var(--card2);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 4px;
+    cursor: pointer;
+    font-size: 1.4rem;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text);
+    line-height: 1;
+  }
+  .shape-btn:hover { transform: scale(1.1); border-color: var(--pink); }
+  .shape-btn.active { border-color: var(--pink); background: rgba(255,60,172,0.15); }
+
+  /* Color Palettes */
+  .color-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .color-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .color-swatch:hover { transform: scale(1.2); }
+  .color-swatch.active { border-color: white; transform: scale(1.15); }
+  input[type="color"] {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    padding: 0;
+    background: none;
+    appearance: none;
+    -webkit-appearance: none;
+    overflow: hidden;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+  /* Sliders */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 4px;
+    background: linear-gradient(90deg, var(--pink), var(--blue));
+    border-radius: 4px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: white;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .slider-val {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--pink);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Emoji Picker */
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .emoji-btn {
+    background: var(--card2);
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    padding: 5px 2px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    line-height: 1.3;
+  }
+  .emoji-btn:hover { transform: scale(1.15); border-color: var(--yellow); background: rgba(255,224,102,0.1); }
+  .emoji-btn.selected { border-color: var(--yellow); background: rgba(255,224,102,0.15); }
+
+  /* Sticker Effects */
+  .effect-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .effect-btn {
+    background: var(--card2);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 10px 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    transition: all 0.2s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .effect-btn:hover { color: var(--text); border-color: var(--purple); }
+  .effect-btn.active { border-color: var(--purple); color: var(--text); background: rgba(120,75,160,0.2); }
+
+  /* Canvas Area */
+  .canvas-area {
+    flex: 1 1 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .canvas-wrap {
+    position: relative;
+    display: inline-block;
+    filter: drop-shadow(0 20px 60px rgba(255,60,172,0.25));
+  }
+  canvas {
+    border-radius: 16px;
+    display: block;
+    max-width: 100%;
+    cursor: crosshair;
+  }
+  .canvas-bg {
+    background: repeating-conic-gradient(#ffffff10 0% 25%, transparent 0% 50%) 0 0 / 20px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Action Buttons */
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  .btn {
+    padding: 12px 22px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    box-shadow: 0 6px 20px rgba(255,60,172,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,60,172,0.5); }
+  .btn-success {
+    background: linear-gradient(135deg, #2ECC71, #27AE60);
+    color: white;
+    box-shadow: 0 6px 20px rgba(46,204,113,0.3);
+  }
+  .btn-success:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(46,204,113,0.45); }
+  .btn-info {
+    background: linear-gradient(135deg, var(--blue), #1565C0);
+    color: white;
+    box-shadow: 0 6px 20px rgba(43,134,197,0.3);
+  }
+  .btn-info:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(43,134,197,0.45); }
+  .btn-warn {
+    background: linear-gradient(135deg, var(--orange), #e74c3c);
+    color: white;
+    box-shadow: 0 6px 20px rgba(255,107,53,0.3);
+  }
+  .btn-warn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,107,53,0.4); }
+
+  /* Template Pack */
+  .templates {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    width: 100%;
+    max-width: 1060px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .templates h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    color: var(--yellow);
+  }
+  .tpl-grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink) transparent;
+  }
+  .tpl-item {
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tpl-item:hover { border-color: var(--pink); transform: scale(1.05); }
+  .tpl-item canvas { display: block; }
+
+  /* Status toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 10px 30px rgba(255,60,172,0.4);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 2px 0;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 1;
+    margin-top: 10px;
+  }
+  footer span { color: var(--pink); }
+
+  @media (max-width: 600px) {
+    .app { padding: 12px; gap: 12px; }
+    .panel { max-width: 100%; }
+    .btn { padding: 10px 16px; font-size: 0.82rem; }
+    .emoji-grid { grid-template-columns: repeat(8, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✨ StickerMagic</h1>
+  <p>Create beautiful custom stickers — free, no limits, instant download!</p>
+</header>
+
+<div class="app">
+  <!-- LEFT PANEL: Controls -->
+  <div class="panel">
+    <div class="panel-title">📝 Text</div>
+
+    <div>
+      <label>Main Text</label>
+      <input type="text" id="mainText" placeholder="Your sticker text..." maxlength="20" value="AWESOME!">
+    </div>
+    <div>
+      <label>Sub Text (optional)</label>
+      <input type="text" id="subText" placeholder="Small tagline..." maxlength="25" value="Made with ✨ StickerMagic">
+    </div>
+    <div>
+      <label>Font Style</label>
+      <select id="fontStyle">
+        <option value="'Fredoka One', cursive">Fredoka (Bubble)</option>
+        <option value="Impact, sans-serif">Impact (Bold)</option>
+        <option value="'Comic Sans MS', cursive">Comic Sans</option>
+        <option value="Georgia, serif">Georgia (Classic)</option>
+        <option value="'Courier New', monospace">Typewriter</option>
+        <option value="Arial Black, sans-serif">Arial Black</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+    <div class="panel-title">🔵 Shape</div>
+
+    <div class="shape-grid" id="shapeGrid">
+      <button class="shape-btn active" data-shape="circle" title="Circle">⬤</button>
+      <button class="shape-btn" data-shape="square" title="Square">⬛</button>
+      <button class="shape-btn" data-shape="rounded" title="Rounded Square">▣</button>
+      <button class="shape-btn" data-shape="star" title="Star">⭐</button>
+      <button class="shape-btn" data-shape="heart" title="Heart">❤️</button>
+      <button class="shape-btn" data-shape="hexagon" title="Hexagon">⬡</button>
+      <button class="shape-btn" data-shape="diamond" title="Diamond">🔷</button>
+      <button class="shape-btn" data-shape="badge" title="Badge">🏷️</button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="panel-title">🎨 Colors</div>
+
+    <div>
+      <label>Background Color</label>
+      <div class="color-row" id="bgColors">
+        <div class="color-swatch active" style="background:#ffffff" data-color="#ffffff"></div>
+        <div class="color-swatch" style="background:#FFE066" data-color="#FFE066"></div>
+        <div class="color-swatch" style="background:#FF3CAC" data-color="#FF3CAC"></div>
+        <div class="color-swatch" style="background:#2B86C5" data-color="#2B86C5"></div>
+        <div class="color-swatch" style="background:#2ECC71" data-color="#2ECC71"></div>
+        <div class="color-swatch" style="background:#FF6B35" data-color="#FF6B35"></div>
+        <div class="color-swatch" style="background:#1a1a2e" data-color="#1a1a2e"></div>
+        <input type="color" id="bgCustom" value="#ffffff" title="Custom color">
+      </div>
+    </div>
+
+    <div>
+      <label>Text Color</label>
+      <div class="color-row" id="textColors">
+        <div class="color-swatch" style="background:#1a1a2e" data-color="#1a1a2e"></div>
+        <div class="color-swatch active" style="background:#FF3CAC" data-color="#FF3CAC"></div>
+        <div class="color-swatch" style="background:#FFE066" data-color="#FFE066"></div>
+        <div class="color-swatch" style="background:#2B86C5" data-color="#2B86C5"></div>
+        <div class="color-swatch" style="background:#ffffff" data-color="#ffffff"></div>
+        <div class="color-swatch" style="background:#FF6B35" data-color="#FF6B35"></div>
+        <div class="color-swatch" style="background:#2ECC71" data-color="#2ECC71"></div>
+        <input type="color" id="textCustom" value="#FF3CAC" title="Custom color">
+      </div>
+    </div>
+
+    <div>
+      <label>Border Color</label>
+      <div class="color-row" id="borderColors">
+        <div class="color-swatch active" style="background:#333333" data-color="#333333"></div>
+        <div class="color-swatch" style="background:#FF3CAC" data-color="#FF3CAC"></div>
+        <div class="color-swatch" style="background:#FFE066" data-color="#FFE066"></div>
+        <div class="color-swatch" style="background:#2B86C5" data-color="#2B86C5"></div>
+        <div class="color-swatch" style="background:#ffffff" data-color="#ffffff"></div>
+        <div class="color-swatch" style="background:transparent" data-color="transparent" title="No border" style="background: repeating-conic-gradient(#aaa 0% 25%, white 0% 50%) 0 0 / 8px 8px;"></div>
+        <input type="color" id="borderCustom" value="#333333" title="Custom border color">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="panel-title">📐 Size & Style</div>
+
+    <div>
+      <label>Font Size</label>
+      <div class="slider-row">
+        <input type="range" id="fontSize" min="16" max="72" value="44">
+        <span class="slider-val" id="fontSizeVal">44</span>
+      </div>
+    </div>
+    <div>
+      <label>Border Thickness</label>
+      <div class="slider-row">
+        <input type="range" id="borderSize" min="0" max="20" value="6">
+        <span class="slider-val" id="borderSizeVal">6</span>
+      </div>
+    </div>
+    <div>
+      <label>Padding</label>
+      <div class="slider-row">
+        <input type="range" id="padding" min="0" max="60" value="20">
+        <span class="slider-val" id="paddingVal">20</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="panel-title">✨ Effects</div>
+    <div class="effect-grid" id="effectGrid">
+      <button class="effect-btn active" data-effect="none">🎨 None</button>
+      <button class="effect-btn" data-effect="shadow">🌑 Drop Shadow</button>
+      <button class="effect-btn" data-effect="glow">💫 Neon Glow</button>
+      <button class="effect-btn" data-effect="gradient">🌈 Gradient BG</button>
+      <button class="effect-btn" data-effect="rainbow">🌈 Rainbow Text</button>
+      <button class="effect-btn" data-effect="outline">📋 Text Outline</button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="panel-title">😀 Add Emoji</div>
+    <div class="emoji-grid" id="emojiGrid">
+      <!-- filled by JS -->
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <div>
+        <label>Emoji Position</label>
+        <select id="emojiPos">
+          <option value="top">Top</option>
+          <option value="bottom" selected>Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+          <option value="center">Center BG</option>
+        </select>
+      </div>
+      <div>
+        <label>Emoji Size</label>
+        <div class="slider-row">
+          <input type="range" id="emojiSize" min="20" max="80" value="40">
+          <span class="slider-val" id="emojiSizeVal">40</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Canvas + Download -->
+  <div class="canvas-area">
+    <div class="canvas-wrap">
+      <div class="canvas-bg">
+        <canvas id="stickerCanvas" width="420" height="420"></canvas>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="randomize()">🎲 Randomize</button>
+      <button class="btn btn-success" onclick="downloadPNG()">📥 Download PNG</button>
+      <button class="btn btn-info" onclick="downloadSVGLike()">📤 Copy Image</button>
+      <button class="btn btn-warn" onclick="clearEmoji()">🗑️ Clear Emoji</button>
+    </div>
+
+    <!-- Size selector -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <label style="color:var(--muted);margin:auto 0;">Canvas Size:</label>
+      <select id="canvasSize" style="background:var(--card2);color:var(--text);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:6px 12px;font-family:Nunito;font-weight:700">
+        <option value="420">420×420 (Default)</option>
+        <option value="512">512×512 (HD)</option>
+        <option value="1024">1024×1024 (Print)</option>
+        <option value="300">300×300 (Small)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Templates Section -->
+<div class="templates" style="padding: 24px; margin: 0 20px 20px; position:relative;z-index:1">
+  <h2>🎁 Quick Templates — Click to Apply</h2>
+  <div class="tpl-grid" id="tplGrid"></div>
+</div>
+
+<footer>Made with <span>♥</span> — StickerMagic | 100% Free, No Watermarks, No Limits</footer>
+
+<div class="toast" id="toast">✅ Done!</div>
+
+<script>
+// === STATE ===
+const state = {
+  mainText: 'AWESOME!',
+  subText: 'Made with ✨ StickerMagic',
+  font: "'Fredoka One', cursive",
+  shape: 'circle',
+  bgColor: '#ffffff',
+  textColor: '#FF3CAC',
+  borderColor: '#333333',
+  borderSize: 6,
+  fontSize: 44,
+  padding: 20,
+  effect: 'none',
+  emoji: '',
+  emojiPos: 'bottom',
+  emojiSize: 40,
+};
+
+const EMOJIS = ['⭐','🔥','💥','✨','❤️','😎','🎉','🚀','💎','🌈','🏆','💪','👑','🎯','🍕','🎸','🦋','🌸','💡','🎊','🤩','😍','🥳','💯','🎨','🌟','🍦','🐱','🌴','🎵'];
+
+const TEMPLATES = [
+  { mainText:'SALE!', subText:'50% OFF TODAY', font:"Impact, sans-serif", shape:'badge', bgColor:'#FF3CAC', textColor:'#ffffff', borderColor:'#FFE066', borderSize:8, fontSize:50, effect:'shadow', emoji:'🔥', emojiPos:'top', emojiSize:50 },
+  { mainText:'NEW', subText:'Just dropped 🚀', font:"'Fredoka One', cursive", shape:'star', bgColor:'#2B86C5', textColor:'#FFE066', borderColor:'#ffffff', borderSize:6, fontSize:48, effect:'glow', emoji:'⭐', emojiPos:'bottom', emojiSize:40 },
+  { mainText:'WOW!', subText:'Amazing!', font:"Arial Black, sans-serif", shape:'circle', bgColor:'#FFE066', textColor:'#1a1a2e', borderColor:'#FF6B35', borderSize:10, fontSize:52, effect:'shadow', emoji:'💥', emojiPos:'top', emojiSize:45 },
+  { mainText:'BEST', subText:'#1 Choice', font:"Impact, sans-serif", shape:'hexagon', bgColor:'#2ECC71', textColor:'#ffffff', borderColor:'#1a1a2e', borderSize:5, fontSize:50, effect:'outline', emoji:'🏆', emojiPos:'bottom', emojiSize:40 },
+  { mainText:'LOVE', subText:'Forever ❤️', font:"'Fredoka One', cursive", shape:'heart', bgColor:'#FF3CAC', textColor:'#ffffff', borderColor:'#784BA0', borderSize:7, fontSize:44, effect:'glow', emoji:'✨', emojiPos:'bottom', emojiSize:35 },
+  { mainText:'EPIC', subText:'Level 100 🎮', font:"Impact, sans-serif", shape:'diamond', bgColor:'#1a1a2e', textColor:'#FFE066', borderColor:'#FF3CAC', borderSize:6, fontSize:52, effect:'rainbow', emoji:'💎', emojiPos:'top', emojiSize:42 },
+];
+
+// === DOM ===
+const canvas = document.getElementById('stickerCanvas');
+const ctx = canvas.getContext('2d');
+
+function init() {
+  // Emoji Grid
+  const eg = document.getElementById('emojiGrid');
+  eg.innerHTML = EMOJIS.map(e => `<button class="emoji-btn" data-emoji="${e}">${e}</button>`).join('');
+  eg.querySelectorAll('.emoji-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.emoji = b.dataset.emoji;
+      eg.querySelectorAll('.emoji-btn').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      draw();
+    });
+  });
+
+  // Shape buttons
+  document.getElementById('shapeGrid').querySelectorAll('.shape-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.shape = b.dataset.shape;
+      document.querySelectorAll('.shape-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      draw();
+    });
+  });
+
+  // Effect buttons
+  document.getElementById('effectGrid').querySelectorAll('.effect-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.effect = b.dataset.effect;
+      document.querySelectorAll('.effect-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      draw();
+    });
+  });
+
+  // Color swatches
+  function setupSwatches(containerId, stateKey) {
+    document.getElementById(containerId).querySelectorAll('.color-swatch').forEach(s => {
+      s.addEventListener('click', () => {
+        state[stateKey] = s.dataset.color;
+        document.getElementById(containerId).querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        draw();
+      });
+    });
+  }
+  setupSwatches('bgColors', 'bgColor');
+  setupSwatches('textColors', 'textColor');
+  setupSwatches('borderColors', 'borderColor');
+
+  document.getElementById('bgCustom').addEventListener('input', e => { state.bgColor = e.target.value; draw(); });
+  document.getElementById('textCustom').addEventListener('input', e => { state.textColor = e.target.value; draw(); });
+  document.getElementById('borderCustom').addEventListener('input', e => { state.borderColor = e.target.value; draw(); });
+
+  // Text inputs
+  document.getElementById('mainText').addEventListener('input', e => { state.mainText = e.target.value; draw(); });
+  document.getElementById('subText').addEventListener('input', e => { state.subText = e.target.value; draw(); });
+  document.getElementById('fontStyle').addEventListener('change', e => { state.font = e.target.value; draw(); });
+  document.getElementById('emojiPos').addEventListener('change', e => { state.emojiPos = e.target.value; draw(); });
+
+  // Sliders
+  function sliderBind(id, valId, stateKey, fn) {
+    const el = document.getElementById(id);
+    const vEl = document.getElementById(valId);
+    el.addEventListener('input', () => {
+      state[stateKey] = parseInt(el.value);
+      vEl.textContent = el.value;
+      if (fn) fn();
+      draw();
+    });
+  }
+  sliderBind('fontSize', 'fontSizeVal', 'fontSize');
+  sliderBind('borderSize', 'borderSizeVal', 'borderSize');
+  sliderBind('padding', 'paddingVal', 'padding');
+  sliderBind('emojiSize', 'emojiSizeVal', 'emojiSize');
+
+  // Canvas size
+  document.getElementById('canvasSize').addEventListener('change', e => {
+    const s = parseInt(e.target.value);
+    canvas.width = s;
+    canvas.height = s;
+    draw();
+  });
+
+  // Templates
+  buildTemplates();
+  draw();
+}
+
+// === DRAWING ===
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = W/2, cy = H/2;
+  const pad = state.padding;
+  const radius = Math.min(W, H)/2 - pad;
+
+  // Clip to shape
+  ctx.save();
+  drawShape(cx, cy, radius);
+  ctx.clip();
+
+  // Background
+  if (state.effect === 'gradient') {
+    const grd = ctx.createRadialGradient(cx, cy*0.6, 10, cx, cy, radius*1.2);
+    grd.addColorStop(0, lighten(state.bgColor, 40));
+    grd.addColorStop(1, darken(state.bgColor, 30));
+    ctx.fillStyle = grd;
+  } else {
+    ctx.fillStyle = state.bgColor;
+  }
+  ctx.fillRect(0, 0, W, H);
+
+  // Background emoji watermark
+  if (state.emoji && state.emojiPos === 'center') {
+    ctx.font = `${state.emojiSize * 3}px serif`;
+    ctx.globalAlpha = 0.12;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(state.emoji, cx, cy);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+
+  // Border
+  ctx.save();
+  if (state.borderColor !== 'transparent' && state.borderSize > 0) {
+    ctx.lineWidth = state.borderSize;
+    ctx.strokeStyle = state.borderColor;
+    if (state.effect === 'glow') {
+      ctx.shadowColor = state.borderColor;
+      ctx.shadowBlur = 20;
+    }
+    drawShape(cx, cy, radius);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+
+  // Text shadow/glow
+  if (state.effect === 'shadow') {
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 4; ctx.shadowBlur = 8;
+  } else if (state.effect === 'glow') {
+    ctx.shadowColor = state.textColor;
+    ctx.shadowBlur = 16;
+  }
+
+  // Main text
+  let textY = cy;
+  const hasEmoji = state.emoji && state.emojiPos !== 'center';
+  const hasSub = state.subText.trim().length > 0;
+  if (hasSub) textY = cy - state.fontSize * 0.4;
+  if (hasEmoji && state.emojiPos === 'top') textY += state.emojiSize * 0.7;
+  if (hasEmoji && state.emojiPos === 'bottom') textY -= state.emojiSize * 0.3;
+
+  ctx.font = `bold ${state.fontSize}px ${state.font}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  if (state.effect === 'rainbow') {
+    drawRainbowText(state.mainText, cx, textY, state.fontSize);
+  } else if (state.effect === 'outline') {
+    ctx.strokeStyle = state.bgColor === '#1a1a2e' ? '#ffffff' : '#1a1a2e';
+    ctx.lineWidth = 4;
+    ctx.strokeText(state.mainText, cx, textY);
+    ctx.fillStyle = state.textColor;
+    ctx.fillText(state.mainText, cx, textY);
+  } else {
+    ctx.fillStyle = state.textColor;
+    ctx.fillText(state.mainText, cx, textY);
+  }
+
+  ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+
+  // Sub text
+  if (hasSub) {
+    const subSize = Math.max(12, Math.round(state.fontSize * 0.38));
+    ctx.font = `600 ${subSize}px 'Nunito', sans-serif`;
+    ctx.fillStyle = blendColors(state.textColor, state.bgColor, 0.3);
+    ctx.fillText(state.subText, cx, textY + state.fontSize * 0.75);
+  }
+
+  // Emoji
+  if (hasEmoji) {
+    const es = state.emojiSize;
+    ctx.font = `${es}px serif`;
+    ctx.textBaseline = 'middle';
+    let ex = cx, ey = cy;
+    switch (state.emojiPos) {
+      case 'top':    ey = pad + es; break;
+      case 'bottom': ey = H - pad - es; break;
+      case 'left':   ex = pad + es; ey = cy; break;
+      case 'right':  ex = W - pad - es; ey = cy; break;
+    }
+    ctx.fillText(state.emoji, ex, ey);
+  }
+}
+
+function drawShape(cx, cy, r) {
+  ctx.beginPath();
+  switch (state.shape) {
+    case 'circle':
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      break;
+    case 'square':
+      ctx.rect(cx-r, cy-r, r*2, r*2);
+      break;
+    case 'rounded':
+      roundRect(ctx, cx-r, cy-r, r*2, r*2, r*0.2);
+      break;
+    case 'star':
+      drawStar(cx, cy, 5, r, r*0.45);
+      break;
+    case 'heart':
+      drawHeart(cx, cy, r);
+      break;
+    case 'hexagon':
+      drawPoly(cx, cy, 6, r, Math.PI/6);
+      break;
+    case 'diamond':
+      drawPoly(cx, cy, 4, r, 0);
+      break;
+    case 'badge':
+      drawBadge(cx, cy, r);
+      break;
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function drawStar(cx, cy, pts, outer, inner) {
+  const step = Math.PI / pts;
+  ctx.moveTo(cx, cy - outer);
+  for (let i = 0; i < pts*2; i++) {
+    const r2 = i % 2 === 0 ? outer : inner;
+    const angle = i * step - Math.PI/2;
+    ctx.lineTo(cx + Math.cos(angle)*r2, cy + Math.sin(angle)*r2);
+  }
+  ctx.closePath();
+}
+
+function drawHeart(cx, cy, r) {
+  const s = r * 0.05;
+  ctx.moveTo(cx, cy + r * 0.6);
+  ctx.bezierCurveTo(cx - r*1.1, cy, cx - r*1.1, cy - r*0.7, cx, cy - r*0.2);
+  ctx.bezierCurveTo(cx + r*1.1, cy - r*0.7, cx + r*1.1, cy, cx, cy + r*0.6);
+  ctx.closePath();
+}
+
+function drawPoly(cx, cy, sides, r, offset) {
+  const angle = (2 * Math.PI) / sides;
+  ctx.moveTo(cx + r*Math.cos(offset), cy + r*Math.sin(offset));
+  for (let i = 1; i <= sides; i++) {
+    ctx.lineTo(cx + r*Math.cos(offset + angle*i), cy + r*Math.sin(offset + angle*i));
+  }
+  ctx.closePath();
+}
+
+function drawBadge(cx, cy, r) {
+  const points = 12;
+  const inner = r * 0.88;
+  const step = Math.PI / points;
+  ctx.moveTo(cx + r*Math.cos(0), cy + r*Math.sin(0));
+  for (let i = 0; i < points*2; i++) {
+    const rr = i % 2 === 0 ? r : inner;
+    const a = i * step;
+    ctx.lineTo(cx + rr*Math.cos(a), cy + rr*Math.sin(a));
+  }
+  ctx.closePath();
+}
+
+function drawRainbowText(text, x, y, size) {
+  const colors = ['#FF3CAC','#FF6B35','#FFE066','#2ECC71','#2B86C5','#784BA0'];
+  ctx.font = `bold ${size}px ${state.font}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const totalW = ctx.measureText(text).width;
+  let startX = x - totalW/2;
+  for (let i = 0; i < text.length; i++) {
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillText(text[i], startX + ctx.measureText(text.substring(0,i+1)).width - ctx.measureText(text[i]).width/2 - totalW/2 + x - (x - totalW/2), y);
+    startX += ctx.measureText(text[i]).width;
+  }
+}
+
+// Color utils
+function lighten(hex, amt) { return shiftColor(hex, amt); }
+function darken(hex, amt) { return shiftColor(hex, -amt); }
+function shiftColor(hex, amt) {
+  if (!hex || hex === 'transparent') return '#ffffff';
+  hex = hex.replace('#','');
+  if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+  let r = Math.min(255,Math.max(0,parseInt(hex.substr(0,2),16)+amt));
+  let g = Math.min(255,Math.max(0,parseInt(hex.substr(2,2),16)+amt));
+  let b = Math.min(255,Math.max(0,parseInt(hex.substr(4,2),16)+amt));
+  return `rgb(${r},${g},${b})`;
+}
+function blendColors(c1, c2, t) { return c1; } // simplified
+
+// === TEMPLATES ===
+function buildTemplates() {
+  const grid = document.getElementById('tplGrid');
+  grid.innerHTML = '';
+  TEMPLATES.forEach((tpl, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'tpl-item';
+    const tc = document.createElement('canvas');
+    tc.width = 120; tc.height = 120;
+    wrap.appendChild(tc);
+    grid.appendChild(wrap);
+    renderTemplate(tc, tpl);
+    wrap.addEventListener('click', () => applyTemplate(tpl));
+  });
+}
+
+function renderTemplate(c, tpl) {
+  const old = Object.assign({}, state);
+  Object.assign(state, tpl);
+  const oldCanvas = canvas;
+  const fakeCanvas = c;
+  const fakeCtx = c.getContext('2d');
+  // Scale down draw
+  const W = 120, H = 120;
+  const s = Object.assign({}, state);
+  const ctx2 = fakeCtx;
+  ctx2.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2,pad=8;
+  const r = Math.min(W,H)/2-pad;
+  // Basic draw
+  ctx2.save();
+  const tmpCtx = ctx; // save global
+  // draw on c
+  renderOnContext(ctx2, W, H, s);
+  ctx2.restore();
+  Object.assign(state, old);
+}
+
+function renderOnContext(c2, W, H, s) {
+  const cx=W/2,cy=H/2,pad=s.padding*W/420;
+  const r=Math.min(W,H)/2-pad;
+  c2.save();
+  drawShapeOn(c2,cx,cy,r,s.shape);
+  c2.clip();
+  if(s.effect==='gradient'){
+    const g=c2.createRadialGradient(cx,cy*0.6,5,cx,cy,r*1.2);
+    g.addColorStop(0,lighten(s.bgColor,40));
+    g.addColorStop(1,darken(s.bgColor,30));
+    c2.fillStyle=g;
+  } else { c2.fillStyle=s.bgColor; }
+  c2.fillRect(0,0,W,H);
+  c2.restore();
+  if(s.borderColor!=='transparent'&&s.borderSize>0){
+    c2.lineWidth=s.borderSize*(W/420);
+    c2.strokeStyle=s.borderColor;
+    drawShapeOn(c2,cx,cy,r,s.shape);
+    c2.stroke();
+  }
+  const fs=Math.round(s.fontSize*(W/420));
+  c2.font=`bold ${fs}px ${s.font}`;
+  c2.textAlign='center';
+  c2.textBaseline='middle';
+  c2.fillStyle=s.textColor;
+  c2.fillText(s.mainText,cx,cy-(s.subText?fs*0.3:0));
+  if(s.subText){
+    const ss=Math.max(8,Math.round(fs*0.38));
+    c2.font=`600 ${ss}px sans-serif`;
+    c2.fillStyle=s.textColor;
+    c2.globalAlpha=0.7;
+    c2.fillText(s.subText,cx,cy+fs*0.55);
+    c2.globalAlpha=1;
+  }
+  if(s.emoji&&s.emojiPos!=='center'){
+    const es=Math.round(s.emojiSize*(W/420));
+    c2.font=`${es}px serif`;
+    const ey=s.emojiPos==='top'?pad+es:H-pad-es;
+    c2.fillText(s.emoji,cx,ey);
+  }
+}
+
+function drawShapeOn(c2,cx,cy,r,shape) {
+  c2.beginPath();
+  switch(shape){
+    case 'circle': c2.arc(cx,cy,r,0,Math.PI*2); break;
+    case 'square': c2.rect(cx-r,cy-r,r*2,r*2); break;
+    case 'rounded':
+      const rr=r*0.2;
+      c2.moveTo(cx-r+rr,cy-r);c2.lineTo(cx+r-rr,cy-r);c2.quadraticCurveTo(cx+r,cy-r,cx+r,cy-r+rr);
+      c2.lineTo(cx+r,cy+r-rr);c2.quadraticCurveTo(cx+r,cy+r,cx+r-rr,cy+r);
+      c2.lineTo(cx-r+rr,cy+r);c2.quadraticCurveTo(cx-r,cy+r,cx-r,cy+r-rr);
+      c2.lineTo(cx-r,cy-r+rr);c2.quadraticCurveTo(cx-r,cy-r,cx-r+rr,cy-r);
+      c2.closePath(); break;
+    case 'star':
+      const step=Math.PI/5,outer=r,inner=r*0.45;
+      c2.moveTo(cx,cy-outer);
+      for(let i=0;i<10;i++){const a=i*step-Math.PI/2;const rads=i%2===0?outer:inner;c2.lineTo(cx+Math.cos(a)*rads,cy+Math.sin(a)*rads);}
+      c2.closePath(); break;
+    case 'heart':
+      c2.moveTo(cx,cy+r*0.6);c2.bezierCurveTo(cx-r*1.1,cy,cx-r*1.1,cy-r*0.7,cx,cy-r*0.2);
+      c2.bezierCurveTo(cx+r*1.1,cy-r*0.7,cx+r*1.1,cy,cx,cy+r*0.6);c2.closePath(); break;
+    case 'hexagon':
+      {const a2=(2*Math.PI)/6,off=Math.PI/6;c2.moveTo(cx+r*Math.cos(off),cy+r*Math.sin(off));
+      for(let i=1;i<=6;i++)c2.lineTo(cx+r*Math.cos(off+a2*i),cy+r*Math.sin(off+a2*i));c2.closePath();} break;
+    case 'diamond':
+      {const a2=(2*Math.PI)/4;c2.moveTo(cx+r*Math.cos(0),cy+r*Math.sin(0));
+      for(let i=1;i<=4;i++)c2.lineTo(cx+r*Math.cos(a2*i),cy+r*Math.sin(a2*i));c2.closePath();} break;
+    case 'badge':
+      const pts=12,inr=r*0.88,stp=Math.PI/pts;
+      c2.moveTo(cx+r,cy);
+      for(let i=0;i<pts*2;i++){const rads=i%2===0?r:inr;c2.lineTo(cx+rads*Math.cos(i*stp),cy+rads*Math.sin(i*stp));}
+      c2.closePath(); break;
+    default: c2.arc(cx,cy,r,0,Math.PI*2);
+  }
+}
+
+function applyTemplate(tpl) {
+  Object.assign(state, tpl);
+  // Sync UI
+  document.getElementById('mainText').value = tpl.mainText;
+  document.getElementById('subText').value = tpl.subText;
+  document.getElementById('fontStyle').value = tpl.font;
+  document.getElementById('fontSize').value = tpl.fontSize;
+  document.getElementById('fontSizeVal').textContent = tpl.fontSize;
+  document.getElementById('borderSize').value = tpl.borderSize;
+  document.getElementById('borderSizeVal').textContent = tpl.borderSize;
+  document.getElementById('emojiPos').value = tpl.emojiPos;
+  document.getElementById('emojiSize').value = tpl.emojiSize;
+  document.getElementById('emojiSizeVal').textContent = tpl.emojiSize;
+  // Update active shape
+  document.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.shape===tpl.shape));
+  document.querySelectorAll('.effect-btn').forEach(b => b.classList.toggle('active', b.dataset.effect===tpl.effect));
+  // Emoji
+  document.querySelectorAll('.emoji-btn').forEach(b => b.classList.toggle('selected', b.dataset.emoji===tpl.emoji));
+  draw();
+  showToast('Template applied! ✨');
+}
+
+// === ACTIONS ===
+function downloadPNG() {
+  const link = document.createElement('a');
+  link.download = `sticker-${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('📥 Sticker downloaded!');
+}
+
+function downloadSVGLike() {
+  canvas.toBlob(blob => {
+    navigator.clipboard.write([new ClipboardItem({'image/png': blob})]).then(() => {
+      showToast('📋 Copied to clipboard!');
+    }).catch(() => {
+      downloadPNG();
+    });
+  });
+}
+
+function clearEmoji() {
+  state.emoji = '';
+  document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+  draw();
+  showToast('Emoji cleared!');
+}
+
+function randomize() {
+  const shapes = ['circle','square','rounded','star','heart','hexagon','diamond','badge'];
+  const effects = ['none','shadow','glow','gradient','rainbow','outline'];
+  const colors = ['#FF3CAC','#FFE066','#2B86C5','#2ECC71','#FF6B35','#ffffff','#784BA0','#1a1a2e'];
+  state.shape = shapes[Math.floor(Math.random()*shapes.length)];
+  state.effect = effects[Math.floor(Math.random()*effects.length)];
+  state.bgColor = colors[Math.floor(Math.random()*colors.length)];
+  state.textColor = colors[Math.floor(Math.random()*colors.length)];
+  state.borderColor = colors[Math.floor(Math.random()*colors.length)];
+  state.emoji = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+  state.emojiPos = ['top','bottom','left','right'][Math.floor(Math.random()*4)];
+  state.fontSize = 32 + Math.floor(Math.random()*30);
+  document.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.shape===state.shape));
+  document.querySelectorAll('.effect-btn').forEach(b => b.classList.toggle('active', b.dataset.effect===state.effect));
+  document.querySelectorAll('.emoji-btn').forEach(b => b.classList.toggle('selected', b.dataset.emoji===state.emoji));
+  draw();
+  showToast('🎲 Randomized!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+</script>
+</body>
+</html>
